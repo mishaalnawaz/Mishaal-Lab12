@@ -77,7 +77,13 @@ export default function RegisterPage() {
 
     if (savedForm) {
       try {
-        setForm(JSON.parse(savedForm));
+        const parsedForm = JSON.parse(savedForm);
+
+        setForm({
+          ...parsedForm,
+          password: "",
+          confirmPassword: "",
+        });
       } catch (error) {
         console.error("Unable to restore registration form:", error);
       }
@@ -93,7 +99,19 @@ export default function RegisterPage() {
   useEffect(() => {
     if (!isFormRestored) return;
 
-    sessionStorage.setItem("registrationForm", JSON.stringify(form));
+    const safeForm = {
+      fullName: form.fullName,
+      email: form.email,
+      institution: form.institution,
+      city: form.city,
+      specialization: form.specialization,
+      agreed: form.agreed,
+    };
+
+    sessionStorage.setItem(
+      "registrationForm",
+      JSON.stringify(safeForm)
+    );
   }, [form, isFormRestored]);
 
   // ==========================================================
@@ -136,6 +154,7 @@ export default function RegisterPage() {
 
       if (missing.length > 0) {
         const last = missing.pop();
+
         const list =
           missing.length > 0
             ? `${missing.join(", ")} and ${last}`
@@ -245,19 +264,11 @@ export default function RegisterPage() {
 
         window.location.href = "/login";
 
-        // This can be enabled once the backend integration is complete
-        // Redirect the user to the login page after successful registration.
-        //
-        // Example:
-        // window.location.href = "/login";
       } else {
         // ======================================================
         // BACKEND VALIDATION / REGISTRATION ERROR
         // ======================================================
 
-        // FastAPI can return "detail" as a plain string (our own errors)
-        // or as a list (automatic validation errors), so only show it
-        // directly when it is a string.
         setErrorMessage(
           typeof data.detail === "string"
             ? data.detail
@@ -287,142 +298,84 @@ export default function RegisterPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#f5f8fd] to-white">
 
-      {/* ======================================================
-          NAVBAR
-      ====================================================== */}
+      {/* NAVBAR */}
 
       <Navbar transparent />
 
-      {/* ======================================================
-          BACKGROUND DECORATION
-      ====================================================== */}
+      {/* BACKGROUND DECORATION */}
 
       <div
         className="
-          pointer-events-none
-          absolute
-          -right-24
-          top-20
-          h-[500px]
-          w-[500px]
-          rounded-full
-          bg-blue-100/40
-          blur-3xl
+          pointer-events-none absolute -right-24 top-20
+          h-[500px] w-[500px] rounded-full
+          bg-blue-100/40 blur-3xl
         "
       />
 
       <div
         className="
-          pointer-events-none
-          absolute
-          -bottom-32
-          -left-32
-          h-[400px]
-          w-[400px]
-          rounded-full
-          bg-blue-50
-          blur-3xl
+          pointer-events-none absolute -bottom-32 -left-32
+          h-[400px] w-[400px] rounded-full
+          bg-blue-50 blur-3xl
         "
       />
 
       <div
         className="
-          pointer-events-none
-          absolute
-          left-0
-          top-1/3
-          h-[200px]
-          w-[200px]
-          rounded-full
-          bg-gradient-to-br
-          from-blue-200/30
-          to-blue-300/20
-          blur-2xl
+          pointer-events-none absolute left-0 top-1/3
+          h-[200px] w-[200px] rounded-full
+          bg-gradient-to-br from-blue-200/30
+          to-blue-300/20 blur-2xl
         "
       />
 
-      {/* ======================================================
-          REGISTER AREA
-      ====================================================== */}
+      {/* REGISTER AREA */}
 
       <section
         className="
-          relative
-          z-10
-          flex
-          min-h-screen
-          items-center
-          justify-center
-          px-5
-          pb-12
-          pt-[100px]
-          sm:px-6
-          sm:pt-[110px]
+          relative z-10 flex min-h-screen
+          items-center justify-center
+          px-5 pb-12 pt-[100px]
+          sm:px-6 sm:pt-[110px]
         "
       >
-        {/* ====================================================
-            REGISTER CARD
-        ==================================================== */}
+
+        {/* REGISTER CARD */}
 
         <div className="relative w-full max-w-[620px]">
 
           <div
             className="
-              rounded-2xl
-              border
-              border-gray-100
-              bg-white/95
-              p-7
+              rounded-2xl border border-gray-100
+              bg-white/95 p-7
               shadow-[0_20px_60px_-15px_rgba(37,99,235,0.18)]
-              backdrop-blur-sm
-              sm:p-9
+              backdrop-blur-sm sm:p-9
             "
           >
 
-            {/* =================================================
-                TRUST BADGE
-            ================================================= */}
+            {/* TRUST BADGE */}
 
             <div
               className="
-                mb-5
-                inline-flex
-                items-center
-                gap-2
-                rounded-full
-                border
-                border-blue-100
-                bg-blue-50
-                px-3.5
-                py-1.5
-                text-xs
-                font-semibold
-                text-blue-700
-                shadow-sm
+                mb-5 inline-flex items-center gap-2
+                rounded-full border border-blue-100
+                bg-blue-50 px-3.5 py-1.5
+                text-xs font-semibold text-blue-700 shadow-sm
               "
             >
               <span className="relative flex h-2 w-2">
                 <span
                   className="
-                    absolute
-                    inline-flex
-                    h-full
-                    w-full
-                    animate-ping
-                    rounded-full
-                    bg-blue-400
-                    opacity-75
+                    absolute inline-flex h-full w-full
+                    animate-ping rounded-full
+                    bg-blue-400 opacity-75
                   "
                 />
 
                 <span
                   className="
-                    relative
-                    inline-flex
-                    h-2
-                    w-2
-                    rounded-full
-                    bg-blue-500
+                    relative inline-flex h-2 w-2
+                    rounded-full bg-blue-500
                   "
                 />
               </span>
@@ -430,19 +383,12 @@ export default function RegisterPage() {
               Secure Doctor Registration
             </div>
 
-            {/* =================================================
-                PAGE HEADING
-            ================================================= */}
+            {/* PAGE HEADING */}
 
             <h1
               className="
-                font-heading
-                mb-1
-                text-2xl
-                font-bold
-                tracking-tight
-                text-[#0B1B59]
-                sm:text-[26px]
+                font-heading mb-1 text-2xl font-bold
+                tracking-tight text-[#0B1B59] sm:text-[26px]
               "
             >
               Create Your Account
@@ -452,38 +398,26 @@ export default function RegisterPage() {
               Join medical professionals using AI-powered GI diagnostics.
             </p>
 
-            {/* =================================================
-                ERROR MESSAGE
-            ================================================= */}
+            {/* ERROR MESSAGE */}
 
             {errorMessage && (
               <div
                 role="alert"
                 className="
-                  mb-4
-                  rounded-lg
-                  border
-                  border-red-100
-                  bg-red-50
-                  px-4
-                  py-2.5
-                  text-sm
-                  text-red-600
+                  mb-4 rounded-lg border border-red-100
+                  bg-red-50 px-4 py-2.5
+                  text-sm text-red-600
                 "
               >
                 {errorMessage}
               </div>
             )}
 
-            {/* =================================================
-                REGISTRATION FORM
-            ================================================= */}
+            {/* REGISTRATION FORM */}
 
             <form onSubmit={handleSubmit} className="space-y-4">
 
-              {/* =================================================
-                  FULL NAME
-              ================================================= */}
+              {/* FULL NAME */}
 
               <div>
                 <label
@@ -494,17 +428,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <User
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -518,32 +445,18 @@ export default function RegisterPage() {
                     autoComplete="name"
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-3
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-3
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
                 </div>
               </div>
 
-              {/* =================================================
-                  EMAIL
-              ================================================= */}
+              {/* EMAIL */}
 
               <div>
                 <label
@@ -554,17 +467,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <Mail
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -578,32 +484,18 @@ export default function RegisterPage() {
                     autoComplete="email"
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-3
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-3
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
                 </div>
               </div>
 
-              {/* =================================================
-                  HOSPITAL / INSTITUTION
-              ================================================= */}
+              {/* HOSPITAL / INSTITUTION */}
 
               <div>
                 <label
@@ -614,17 +506,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <Building2
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -638,32 +523,18 @@ export default function RegisterPage() {
                     autoComplete="organization"
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-3
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-3
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
                 </div>
               </div>
 
-              {/* =================================================
-                  CITY
-              ================================================= */}
+              {/* CITY */}
 
               <div>
                 <label
@@ -674,17 +545,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <MapPin
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -698,32 +562,18 @@ export default function RegisterPage() {
                     autoComplete="address-level2"
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-3
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-3
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
                 </div>
               </div>
 
-              {/* =================================================
-                  SPECIALIZATION
-              ================================================= */}
+              {/* SPECIALIZATION */}
 
               <div>
                 <label
@@ -734,7 +584,6 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <select
                     id="specialization"
                     name="specialization"
@@ -742,23 +591,12 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     required
                     className="
-                      w-full
-                      appearance-none
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      px-3
-                      py-2.5
-                      pr-10
-                      text-sm
-                      text-gray-900
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full appearance-none rounded-lg
+                      border border-gray-200 bg-gray-50/50
+                      px-3 py-2.5 pr-10 text-sm text-gray-900
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   >
                     <option value="" disabled>
@@ -786,27 +624,16 @@ export default function RegisterPage() {
                     </option>
                   </select>
 
-                  {/* CUSTOM DROPDOWN ARROW */}
-
                   <ChevronDown
                     className="
-                      pointer-events-none
-                      absolute
-                      right-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-500
+                      pointer-events-none absolute right-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-500
                     "
                   />
-
                 </div>
               </div>
 
-              {/* =================================================
-                  PASSWORD
-              ================================================= */}
+              {/* PASSWORD */}
 
               <div>
                 <label
@@ -817,17 +644,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <Lock
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -842,44 +662,24 @@ export default function RegisterPage() {
                     minLength={8}
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-10
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-10
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
-                  {/* SHOW / HIDE PASSWORD */}
 
                   <button
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
                     className="
-                      absolute
-                      right-3
-                      top-1/2
-                      -translate-y-1/2
-                      text-gray-400
-                      transition-colors
-                      hover:text-gray-600
+                      absolute right-3 top-1/2 -translate-y-1/2
+                      text-gray-400 transition-colors hover:text-gray-600
                     "
                     aria-label={
-                      showPassword
-                        ? "Hide password"
-                        : "Show password"
+                      showPassword ? "Hide password" : "Show password"
                     }
                   >
                     {showPassword ? (
@@ -888,10 +688,7 @@ export default function RegisterPage() {
                       <Eye className="h-4 w-4" />
                     )}
                   </button>
-
                 </div>
-
-                {/* PASSWORD REQUIREMENT ERROR */}
 
                 {passwordError && (
                   <p className="mt-1.5 text-xs text-red-600">
@@ -900,9 +697,7 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              {/* =================================================
-                  CONFIRM PASSWORD
-              ================================================= */}
+              {/* CONFIRM PASSWORD */}
 
               <div>
                 <label
@@ -913,17 +708,10 @@ export default function RegisterPage() {
                 </label>
 
                 <div className="relative">
-
                   <Lock
                     className="
-                      pointer-events-none
-                      absolute
-                      left-3
-                      top-1/2
-                      h-4
-                      w-4
-                      -translate-y-1/2
-                      text-gray-400
+                      pointer-events-none absolute left-3 top-1/2
+                      h-4 w-4 -translate-y-1/2 text-gray-400
                     "
                   />
 
@@ -938,39 +726,21 @@ export default function RegisterPage() {
                     minLength={8}
                     required
                     className="
-                      w-full
-                      rounded-lg
-                      border
-                      border-gray-200
-                      bg-gray-50/50
-                      py-2.5
-                      pl-10
-                      pr-10
-                      text-sm
-                      text-gray-900
-                      placeholder-gray-400
-                      transition-all
-                      focus:border-blue-500
-                      focus:bg-white
-                      focus:outline-none
-                      focus:ring-2
-                      focus:ring-blue-500/20
+                      w-full rounded-lg border border-gray-200
+                      bg-gray-50/50 py-2.5 pl-10 pr-10
+                      text-sm text-gray-900 placeholder-gray-400
+                      transition-all focus:border-blue-500
+                      focus:bg-white focus:outline-none
+                      focus:ring-2 focus:ring-blue-500/20
                     "
                   />
-
-                  {/* SHOW / HIDE CONFIRM PASSWORD */}
 
                   <button
                     type="button"
                     onClick={() => setShowConfirm((s) => !s)}
                     className="
-                      absolute
-                      right-3
-                      top-1/2
-                      -translate-y-1/2
-                      text-gray-400
-                      transition-colors
-                      hover:text-gray-600
+                      absolute right-3 top-1/2 -translate-y-1/2
+                      text-gray-400 transition-colors hover:text-gray-600
                     "
                     aria-label={
                       showConfirm
@@ -984,16 +754,12 @@ export default function RegisterPage() {
                       <Eye className="h-4 w-4" />
                     )}
                   </button>
-
                 </div>
               </div>
 
-              {/* =================================================
-                  TERMS AND PRIVACY POLICY
-              ================================================= */}
+              {/* TERMS AND PRIVACY POLICY */}
 
               <label className="flex items-start gap-2 pt-1 text-sm text-gray-600">
-
                 <input
                   type="checkbox"
                   name="agreed"
@@ -1001,14 +767,8 @@ export default function RegisterPage() {
                   onChange={handleChange}
                   required
                   className="
-                    mt-0.5
-                    h-4
-                    w-4
-                    shrink-0
-                    rounded
-                    border-gray-300
-                    text-blue-600
-                    focus:ring-blue-500
+                    mt-0.5 h-4 w-4 shrink-0 rounded
+                    border-gray-300 text-blue-600 focus:ring-blue-500
                   "
                 />
 
@@ -1028,40 +788,22 @@ export default function RegisterPage() {
                     Privacy Policy
                   </Link>
                 </span>
-
               </label>
 
-              {/* =================================================
-                  REGISTER BUTTON
-              ================================================= */}
+              {/* REGISTER BUTTON */}
 
               <button
                 type="submit"
                 disabled={isLoading}
                 className="
-                  group
-                  flex
-                  w-full
-                  items-center
-                  justify-center
-                  gap-2
-                  rounded-lg
-                  bg-gradient-to-r
-                  from-blue-600
-                  to-blue-500
-                  py-3
-                  font-semibold
-                  text-white
-                  shadow-lg
-                  shadow-blue-600/25
-                  transition-all
-                  hover:-translate-y-0.5
-                  hover:from-blue-700
-                  hover:to-blue-600
-                  hover:shadow-xl
+                  group flex w-full items-center justify-center gap-2
+                  rounded-lg bg-gradient-to-r from-blue-600 to-blue-500
+                  py-3 font-semibold text-white
+                  shadow-lg shadow-blue-600/25 transition-all
+                  hover:-translate-y-0.5 hover:from-blue-700
+                  hover:to-blue-600 hover:shadow-xl
                   hover:shadow-blue-600/30
-                  disabled:cursor-not-allowed
-                  disabled:opacity-60
+                  disabled:cursor-not-allowed disabled:opacity-60
                 "
               >
                 {isLoading ? "Registering..." : "Register"}
@@ -1076,9 +818,7 @@ export default function RegisterPage() {
 
             </form>
 
-            {/* =================================================
-                LOGIN LINK
-            ================================================= */}
+            {/* LOGIN LINK */}
 
             <p className="mt-6 text-center text-sm text-gray-500">
               Already have an account?{" "}
